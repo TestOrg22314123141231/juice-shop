@@ -59,12 +59,13 @@ export function getUserProfile () {
         if (!code) {
           throw new Error('Username is null')
         }
-        username = eval(code) // eslint-disable-line no-eval
+        // Safely extract content without executing it to prevent RCE
+        username = entities.decode(code)
       } catch (err) {
-        username = '\\' + username
+        username = '' + username
       }
     } else {
-      username = '\\' + username
+      username = '' + username
     }
 
     const themeKey = config.get<string>('application.theme') as keyof typeof themes
