@@ -30,7 +30,18 @@ export function servePublicFiles () {
       challengeUtils.solveIf(challenges.directoryListingChallenge, () => { return file.toLowerCase() === 'acquisitions.md' })
       verifySuccessfulPoisonNullByteExploit(file)
 
-      res.sendFile(path.resolve('ftp/', file))
+      // Canonicalize paths and validate the resolved path is within the base directory
+      const baseDir = path.resolve('ftp/')
+      const filePath = path.resolve(baseDir, file)
+
+      // Verify the resolved path is within the base directory
+      if (!filePath.startsWith(baseDir + path.sep) && filePath !== baseDir) {
+        res.status(403)
+        next(new Error('Access denied!'))
+        return
+      }
+
+      res.sendFile(filePath)
     } else {
       res.status(403)
       next(new Error('Only .md and .pdf files are allowed!'))
