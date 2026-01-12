@@ -10,11 +10,16 @@ export function serveLogFiles () {
   return ({ params }: Request, res: Response, next: NextFunction) => {
     const file = params.file
 
-    if (!file.includes('/')) {
-      res.sendFile(path.resolve('logs/', file))
-    } else {
+    // Resolve absolute paths to prevent path traversal
+    const logsDir = path.resolve('logs/')
+    const requestedFile = path.resolve(logsDir, file)
+
+    // Verify the resolved path is within the logs directory
+    if (!requestedFile.startsWith(logsDir + path.sep)) {
       res.status(403)
-      next(new Error('File names cannot contain forward slashes!'))
+      next(new Error('Access denied'))
+    } else {
+      res.sendFile(requestedFile)
     }
   }
 }
